@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Portal Noticias Argentina</title>
+
+<style>
+body {
+    font-family: Arial, sans-serif;
+    background: #0d1117;
+    color: white;
+    margin: 0;
+    padding: 20px;
+}
+
+h1 {
+    text-align: center;
+}
+
+#buscador {
+    width: 100%;
+    padding: 12px;
+    font-size: 16px;
+    margin-bottom: 20px;
+    border-radius: 8px;
+    border: none;
+}
+
+.noticia {
+    padding: 15px;
+    margin-bottom: 15px;
+    border-radius: 10px;
+    transition: 0.2s;
+}
+
+.noticia:hover {
+    transform: scale(1.02);
+}
+
+a {
+    text-decoration: none;
+    color: white;
+}
+
+.fecha {
+    font-size: 12px;
+    opacity: 0.7;
+    margin-top: 5px;
+}
+
+/* COLORES POR MEDIO */
+.NA { background:#1f6feb; }
+.Infobae { background:#e63946; }
+.MDZ { background:#ff8800; }
+.Perfil { background:#6a4c93; }
+.Cadena { background:#2a9d8f; }
+.Google { background:#444; }
+.LaNueva { background:#264653; }
+
+</style>
+</head>
+
+<body>
+
+<h1>📰 Noticias Argentina en Tiempo Real</h1>
+
+<input type="text" id="buscador" placeholder="Buscar noticias...">
+
+<div id="contenedor"></div>
+
+<script>
+
+let todasLasNoticias = [];
+
+function detectarClase(source){
+    if(source.includes("Noticias Argentinas")) return "NA";
+    if(source.includes("Infobae")) return "Infobae";
+    if(source.includes("MDZ")) return "MDZ";
+    if(source.includes("Perfil")) return "Perfil";
+    if(source.includes("Cadena")) return "Cadena";
+    if(source.includes("La Nueva")) return "LaNueva";
+    if(source.includes("Google")) return "Google";
+    return "Google";
+}
+
+function mostrarNoticias(lista){
+    const contenedor = document.getElementById("contenedor");
+    contenedor.innerHTML = "";
+
+    lista.forEach(n => {
+
+        const div = document.createElement("div");
+        div.className = "noticia " + detectarClase(n.source);
+
+        const fechaAR = new Date(n.pubDate).toLocaleString("es-AR", {
+            timeZone: "America/Argentina/Buenos_Aires"
+        });
+
+        div.innerHTML = `
+            <a href="${n.link}" target="_blank">
+                <h3>${n.title}</h3>
+            </a>
+            <div class="fecha">${n.source} | ${fechaAR}</div>
+        `;
+
+        contenedor.appendChild(div);
+    });
+}
+
+fetch("/noticias")
+.then(res => res.json())
+.then(data => {
+
+    // ordenar mezclado por fecha más reciente
+    data.sort((a,b) => new Date(b.pubDate) - new Date(a.pubDate));
+
+    todasLasNoticias = data.slice(0,100);
+
+    mostrarNoticias(todasLasNoticias);
+});
+
+document.getElementById("buscador").addEventListener("input", function(){
+    const texto = this.value.toLowerCase();
+
+    const filtradas = todasLasNoticias.filter(n =>
+        n.title.toLowerCase().includes(texto)
+    );
+
+    mostrarNoticias(filtradas);
+});
+
+</script>
+
+</body>
+</html>
